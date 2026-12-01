@@ -525,3 +525,69 @@ td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: t
 @media (max-width: 560px) {
   .acciones { flex-direction: column; align-items: stretch; }
 }
+
+/* ---------- Calculadora de crédito ---------- */
+.calculadora { display: grid; gap: 14px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .calculadora { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .calculadora__resultado { position: sticky; top: 112px; }
+}
+.calculadora__formulario, .calculadora__resultado { display: grid; gap: 14px; min-width: 0; }
+.campo__ayuda { font-size: 0.78rem; color: var(--tenue); }
+.renglones { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 0.6rem; }
+.renglon { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 0.55rem 0; border-top: 1px solid var(--linea); }
+.renglon:first-child { border-top: 0; }
+.renglon__etiqueta { font-size: 0.92rem; }
+.renglon__valores { display: flex; gap: 6px; }
+.renglon input, .renglon select {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-chico);
+  background: var(--pagina);
+  color: var(--tinta);
+}
+.renglon input { width: 7.5em; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .renglon { grid-template-columns: 1fr; }
+  .renglon__valores input { flex: 1 1 0; width: 0; min-width: 0; }
+}
+.flujo { display: grid; margin-top: 0.8rem; }
+.flujo__linea { display: flex; justify-content: space-between; gap: 12px; padding: 0.42rem 0; font-size: 0.93rem; }
+.flujo__linea span { color: var(--tinta-2); }
+.flujo__linea strong { font-weight: 600; white-space: nowrap; }
+.flujo__linea--subtotal { border-top: 1px solid var(--linea); }
+.flujo__linea--subtotal span, .flujo__linea--subtotal strong { color: var(--tinta); font-weight: 650; }
+.flujo__linea--total { border-top: 2px solid var(--tinta); margin-top: 0.2rem; padding-top: 0.6rem; }
+.flujo__linea--total span, .flujo__linea--total strong { color: var(--tinta); font-weight: 750; font-size: 1.02rem; }
+.alertas { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 8px; }
+.aviso--neutro { border-left-color: var(--neutro); }
+.resultado-principal .cifra--heroe { margin-top: 0.3rem; }
+.calculadora__barra { display: none; }
+@media (max-width: 899px) {
+  #calculadora { padding-bottom: 72px; }
+  .calculadora__barra {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: inherit;
+    text-align: left;
+    padding: 0.7rem 0.95rem;
+    border: 0;
+    border-radius: var(--radio);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+  }
+  .calculadora__barra strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .calculadora__barra-etiqueta { font-size: 0.85rem; }
+  .calculadora__barra-ver { margin-left: auto; font-size: 0.8rem; font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  #calculadora[hidden] + * .calculadora__barra, #calculadora[hidden] .calculadora__barra { display: none; }
+}

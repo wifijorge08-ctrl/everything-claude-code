@@ -212,8 +212,9 @@
       el('h2', null, 'Avance del mes, día por día'),
       window.Portal.grafico(r.serie),
       anterior
-        ? el('div', 'filas', fila(`Mes anterior (${nombreDeMes(anterior.mes)})`,
-          `${dinero(anterior.cobrado)}${sinDato(anterior.recuperacion) ? '' : ` · ${pct(anterior.recuperacion)} de recuperación`}`))
+        ? el('div', 'filas',
+          fila(`Cobrado en ${nombreDeMes(anterior.mes)}`, dinero(anterior.cobrado)),
+          sinDato(anterior.recuperacion) ? null : fila(`Recuperación en ${nombreDeMes(anterior.mes)}`, pct(anterior.recuperacion)))
         : null);
   }
 
@@ -472,12 +473,16 @@
     seccion = destino;
     $('contenido').hidden = destino !== 'panel';
     $('ajustes').hidden = destino !== 'ajustes';
+    $('calculadora').hidden = destino !== 'calculadora';
     for (const boton of document.querySelectorAll('.pestana')) {
       if (boton.dataset.vista === destino) boton.setAttribute('aria-current', 'page');
       else boton.removeAttribute('aria-current');
     }
-    $('saludo').textContent = destino === 'ajustes' ? 'Ajustes' : saludo();
+    const titulos = { ajustes: 'Ajustes', calculadora: 'Calculadora de crédito' };
+    $('saludo').textContent = titulos[destino] || saludo();
     if (destino === 'ajustes' && window.Portal.ajustes) window.Portal.ajustes($('ajustes'));
+    if (destino === 'calculadora' && window.Portal.calculadora) window.Portal.calculadora($('calculadora'));
+    $('pie').hidden = destino !== 'panel';
   }
 
   function saludo() {
@@ -527,7 +532,10 @@
       return;
     }
     yo = await respuesta.json();
-    $('pestanas').hidden = yo.rol !== 'admin';
+    // Todos ven su panel y la calculadora; Ajustes es solo del administrador.
+    $('pestanas').hidden = false;
+    $('pestana-ajustes').hidden = yo.rol !== 'admin';
+    $('pestana-panel').textContent = yo.rol === 'admin' ? 'Equipo' : 'Mi cartera';
     $('abrir-clave').hidden = !yo.puedeCambiarClave;
     $('vista-login').hidden = true;
     $('vista-panel').hidden = false;

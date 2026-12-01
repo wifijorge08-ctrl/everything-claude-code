@@ -106,6 +106,7 @@ async function main() {
       ocultas: String(env.PORTAL_RUTAS_OCULTAS || '').split(',').map(t => t.trim()).filter(Boolean)
     },
     zonaHoraria,
+    politicaCuota: Number(env.PORTAL_POLITICA_CUOTA || 60),
     cookieSegura: env.PORTAL_COOKIE_SEGURA ? env.PORTAL_COOKIE_SEGURA !== '0' : !demo,
     intervaloMs: Number(env.PORTAL_INTERVALO_MS || 5000)
   });

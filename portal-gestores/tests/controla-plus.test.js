@@ -33,7 +33,11 @@ function apiFalsa() {
     'GET /branch/get-all-by-company/EMP': () => [{ uuid: 'SUC', isHeadquarters: true, isActive: true }],
     'GET /route/get-all': () => ({
       content: [
-        { uuid: 'R1', name: 'Ruta Norte', isActive: true, assignedEmployee_fullName: 'Ana Torres' },
+        {
+          uuid: 'R1', name: 'Ruta Norte', isActive: true, assignedEmployee_fullName: 'Ana Torres',
+          workingDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+          routeConfig: { defaultInterestRate: 15, minInterestRate: 10, minLoanAmount: 5000, maxLoanAmount: 80000 }
+        },
         { uuid: 'R2', name: 'Ruta Vieja', isActive: false }
       ]
     }),
@@ -87,7 +91,9 @@ test('Controla+: arma la cartera por ruta y solo hace consultas', async () => {
   assert.equal(cartera.hoy, '2026-11-12');
   assert.equal(cartera.moneda, 'NIO');
   assert.equal(cartera.empresa, 'Creditos Ejemplo');
-  assert.deepEqual(cartera.gestores, [{ id: 'R1', ruta: 'Ruta Norte', nombre: 'Ruta Norte (Ana Torres)' }]);
+  assert.deepEqual(cartera.gestores, [{ id: 'R1', ruta: 'Ruta Norte', nombre: 'Ruta Norte (Ana Torres)',
+    credito: { tasa: 15, tasaMinima: 10, minimo: 5000, maximo: 80000, diasCobro: 5 }
+  }]);
   assert.equal(cartera.creditos.length, 2);
 
   const r = calcularResumen(cartera, 'R1', cartera.hoy);

@@ -155,3 +155,23 @@ test('el logo solo acepta imagenes', async t => {
   assert.match(subido.datos.marca.logo, /^\/logo\?v=\d+$/);
   assert.equal((await pedir(jefe, 'DELETE', '/api/admin/logo')).datos.marca.logo, null);
 });
+
+test('la calculadora entrega a cada gestor solo las condiciones de su ruta', async t => {
+  const { pedir, entrar } = await levantar(t, null);
+  const conCredito = g => ({ ...g, credito: { tasa: 15, tasaMinima: null, minimo: null, maximo: 50000, diasCobro: 5 } });
+  CARTERA.gestores = CARTERA.gestores.map(conCredito);
+  t.after(() => { CARTERA.gestores = CARTERA.gestores.map(({ credito: _c, ...g }) => g); });
+
+  const ana = (await entrar('ana')).cookie;
+  const deAna = (await pedir(ana, 'GET', '/api/calculadora')).datos;
+  assert.deepEqual(deAna.rutas.map(r => r.id), ['G01']);
+  assert.equal(deAna.rutas[0].maximo, 50000);
+  assert.equal(deAna.politica, 60);
+  assert.equal(deAna.puedeCambiarPolitica, false);
+
+  const jefe = (await entrar('jefe')).cookie;
+  const delJefe = (await pedir(jefe, 'GET', '/api/calculadora')).datos;
+  assert.deepEqual(delJefe.rutas.map(r => r.id), ['G01', 'G02']);
+  assert.equal(delJefe.puedeCambiarPolitica, true);
+  assert.equal((await pedir('', 'GET', '/api/calculadora')).estado, 401);
+});

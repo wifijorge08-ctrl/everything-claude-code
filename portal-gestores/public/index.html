@@ -58,8 +58,9 @@
         </div>
       </div>
       <nav id="pestanas" class="pestanas" aria-label="Secciones" hidden>
-        <button type="button" class="pestana" data-vista="panel" aria-current="page">Equipo</button>
-        <button type="button" class="pestana" data-vista="ajustes">Ajustes</button>
+        <button type="button" class="pestana" data-vista="panel" id="pestana-panel" aria-current="page">Equipo</button>
+        <button type="button" class="pestana" data-vista="calculadora">Calculadora</button>
+        <button type="button" class="pestana" data-vista="ajustes" id="pestana-ajustes">Ajustes</button>
       </nav>
     </header>
 
@@ -69,6 +70,7 @@
         <p id="periodo" class="encabezado__sub"></p>
       </div>
       <div id="contenido" class="contenido"></div>
+      <div id="calculadora" class="contenido" hidden></div>
       <div id="ajustes" class="contenido" hidden></div>
       <p id="pie" class="pie"></p>
       <p class="pie"><button id="abrir-clave" type="button" class="boton boton--discreto boton--chico" hidden>Cambiar mi clave</button></p>
@@ -113,5 +115,7 @@
   <script src="/app.js"></script>
   <script src="/grafico.js"></script>
   <script src="/ajustes.js"></script>
+  <script src="/calculo-credito.js"></script>
+  <script src="/calculadora.js"></script>
 </body>
 </html>

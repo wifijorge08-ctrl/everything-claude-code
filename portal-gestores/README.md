@@ -157,6 +157,27 @@ porcentaje (`PORTAL_META_PORCENTAJE`) del cobro programado del mes en
 Controla+ y lo indica en pantalla. Ese monto se mueve durante el mes si se
 otorgan préstamos nuevos; una meta definida queda fija.
 
+## Calculadora de crédito
+
+La pestaña **Calculadora** (para gestores y administrador) estima cuánto puede
+pedir un cliente a partir de su flujo de dinero:
+
+1. Ventas, compras de mercadería y gastos del negocio; otros ingresos y gastos
+   del hogar; cuotas de deudas que ya tiene. Cada renglón con su frecuencia
+   (al día, a la semana, a la quincena o al mes).
+2. Todo se pasa a cifras mensuales: lo diario por los días que trabaja el
+   negocio, lo semanal por 52/12 semanas y lo quincenal por 2.
+3. Lo que le sobra al mes se reparte entre las cuotas del préstamo, y solo una
+   parte puede ir a la cuota (`PORTAL_POLITICA_CUOTA`, 60 % por defecto; solo el
+   administrador la cambia en su simulación).
+4. El monto máximo usa la misma fórmula que Controla+ (interés fijo):
+   total a pagar = monto × (1 + tasa / 100); cuota = total ÷ cuotas. Respeta el
+   monto máximo y la tasa mínima configurados en la ruta.
+
+Con el monto que pide el cliente indica si puede pagarlo, si queda muy justo o
+si no le alcanza, y avisa de datos que suelen faltar (compras, gastos del
+hogar). No guarda nada en el servidor: el borrador queda solo en el teléfono.
+
 ## Ajustes desde el portal
 
 Solo el administrador cambia claves: la suya (confirmando la actual) y la de

@@ -15,6 +15,8 @@ const ESTATICOS = {
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/grafico.js': ['grafico.js', 'text/javascript; charset=utf-8'],
   '/ajustes.js': ['ajustes.js', 'text/javascript; charset=utf-8'],
+  '/calculadora.js': ['calculadora.js', 'text/javascript; charset=utf-8'],
+  '/calculo-credito.js': ['calculo-credito.js', 'text/javascript; charset=utf-8'],
   '/estilos.css': ['estilos.css', 'text/css; charset=utf-8'],
   '/icono.svg': ['icono.svg', 'image/svg+xml'],
   '/icono-180.png': ['icono-180.png', 'image/png'],
@@ -32,6 +34,7 @@ const COOKIE = 'sid';
  */
 function crearApp(opciones) {
   const { fuente, usuarios, zonaHoraria, cookieSegura = true, intervaloMs = 5000, marca } = opciones;
+  const politicaCuota = Math.min(Math.max(Number(opciones.politicaCuota) || 60, 10), 100);
   const almacenSesiones = opciones.sesiones || new Sesiones();
   const intentos = opciones.limitador || new Limitador();
   const almacen = opciones.almacen || crearAlmacen(null);
@@ -72,6 +75,33 @@ function crearApp(opciones) {
       resumen: calcularResumen(cartera, sesion.gestorId, dia)
     };
   }
+
+  /** Condiciones para la calculadora: el gestor solo recibe las de su ruta. */
+  async function configuracionCalculadora(sesion) {
+    const cartera = await fuente.obtenerCartera();
+    const rutas = (cartera.gestores || [])
+      .filter(g => sesion.rol === 'admin' || g.id === sesion.gestorId)
+      .map(g => ({ id: g.id, nombre: g.ruta || g.nombre, ...(g.credito || {}) }));
+    return {
+      moneda: cartera.moneda || null,
+      politica: politicaCuota,
+      puedeCambiarPolitica: sesion.rol === 'admin',
+      rutas
+    };
+  }
+
+  /** Consultas de solo lectura que necesitan sesion iniciada. */
+  const consultasConSesion = {
+    '/api/yo': async sesion => ({
+      usuario: sesion.usuario,
+      nombre: sesion.nombre,
+      rol: sesion.rol,
+      // Solo el administrador cambia claves, y solo si hay donde guardarlas.
+      puedeCambiarClave: sesion.rol === 'admin' && almacen.editable && Boolean(admin.buscarUsuario(sesion.usuario))
+    }),
+    '/api/vista': sesion => vistaPara(sesion),
+    '/api/calculadora': sesion => configuracionCalculadora(sesion)
+  };
 
   async function iniciarSesion(req, res) {
     const cuerpo = await leerCuerpoJson(req);
@@ -170,19 +200,9 @@ function crearApp(opciones) {
     if (!ruta.startsWith('/api/')) return responderJson(res, 404, { error: 'No encontrado' });
     if (!sesion) return responderJson(res, 401, { error: 'Inicia sesión para continuar.' });
 
-    if (req.method === 'GET' && ruta === '/api/yo') {
-      return responderJson(res, 200, {
-        usuario: sesion.usuario,
-        nombre: sesion.nombre,
-        rol: sesion.rol,
-        // Solo el administrador cambia claves, y solo si hay donde guardarlas.
-        puedeCambiarClave: sesion.rol === 'admin' && almacen.editable && Boolean(admin.buscarUsuario(sesion.usuario))
-      });
-    }
-    if (req.method === 'GET' && ruta === '/api/vista') {
-      return responderJson(res, 200, await vistaPara(sesion));
-    }
     if (req.method === 'GET' && ruta === '/api/eventos') return transmitir(req, res, token);
+    const consulta = req.method === 'GET' ? consultasConSesion[ruta] : null;
+    if (consulta) return responderJson(res, 200, await consulta(sesion));
     if (await admin.privado(req, res, ruta, sesion, url.searchParams)) return undefined;
     return responderJson(res, 404, { error: 'No encontrado' });
   }

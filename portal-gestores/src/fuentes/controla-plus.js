@@ -59,6 +59,19 @@ function mesAnteriorDe(mes) {
   return { mes: `${fecha.getUTCFullYear()}-${dosDigitos(fecha.getUTCMonth() + 1)}`, ultimo };
 }
 
+/** Condiciones de prestamo que la ruta tiene configuradas en Controla+ (para la calculadora). */
+function condicionesDeCredito(ruta) {
+  const c = ruta.routeConfig || {};
+  const valor = v => (Number(v) > 0 ? Number(v) : null);
+  return {
+    tasa: valor(c.defaultInterestRate),
+    tasaMinima: valor(c.minInterestRate),
+    minimo: valor(c.minLoanAmount),
+    maximo: valor(c.maxLoanAmount),
+    diasCobro: Array.isArray(ruta.workingDays) && ruta.workingDays.length ? ruta.workingDays.length : null
+  };
+}
+
 function crearFuenteControlaPlus(opciones) {
   const {
     usuario,
@@ -337,7 +350,8 @@ function crearFuenteControlaPlus(opciones) {
       gestores: listaRutas.map(r => ({
         id: r.uuid,
         ruta: r.name,
-        nombre: r.assignedEmployee_fullName ? `${r.name} (${r.assignedEmployee_fullName.trim()})` : r.name
+        nombre: r.assignedEmployee_fullName ? `${r.name} (${r.assignedEmployee_fullName.trim()})` : r.name,
+        credito: condicionesDeCredito(r)
       })),
       creditos: cartera.filas.map(f => ({
         id: f.loanUuid,
