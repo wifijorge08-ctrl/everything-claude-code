@@ -112,9 +112,9 @@ test('Controla+: arma la cartera por ruta y solo hace consultas', async () => {
   assert.equal(r.serie[12].cobrado, null);
   assert.deepEqual(r.promesas, [{ cliente: 'Cliente Dos', fecha: '2026-11-14', monto: 50, cumplido: 0 }]);
   assert.equal(r.mesAnterior.cobrado, 500);
-  // El interes no llega a la vista del gestor, solo a la del administrador.
-  assert.equal(r.interes, undefined);
+  // El gestor recibe el interes de su ruta, igual que lo ve el administrador.
   const [equipo] = calcularEquipo(cartera, cartera.hoy);
+  assert.deepEqual(r.interes, equipo.interes);
   assert.deepEqual(equipo.interes, {
     cobrado: 120, capital: 380, total: 500, programadoALaFecha: 100, programadoMes: 250, hoy: 9, porcentaje: 120
   });

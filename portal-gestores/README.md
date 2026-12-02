@@ -12,6 +12,7 @@ Además, cuando la fuente de datos lo entrega (Controla+ lo hace):
 - **Cobros de hoy**: las cuotas programadas para el día, cuáles ya se pagaron y cuánto falta.
 - **Avance día por día**: gráfico de lo cobrado contra lo programado, y el dato del mes anterior.
 - **Promesas de pago** pendientes de sus clientes.
+- **Interés cobrado** de su ruta: hoy, en el mes y frente a lo programado.
 
 El administrador ve los totales del equipo, un ranking de gestores por avance
 de la meta y una pantalla de **Ajustes** para definir metas, administrar

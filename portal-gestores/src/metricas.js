@@ -149,7 +149,9 @@ function calcularResumen(cartera, gestorId, hoy) {
     hoy: cobrosDeHoy(cartera, gestorId),
     serie: serieDiaria(cartera, gestorId, pagos, mes, diasDelMes, dia),
     promesas: promesasDe(cartera, gestorId),
-    mesAnterior: (cartera.mesAnterior || []).find(m => m && m.gestorId === gestorId) || null
+    mesAnterior: (cartera.mesAnterior || []).find(m => m && m.gestorId === gestorId) || null,
+    // Cada gestor recibe solo el interes de su propia ruta.
+    interes: interesDe(cartera, gestorId, mes)
   };
 }
 
@@ -226,10 +228,7 @@ function idsDeGestores(cartera) {
   return [...ids].sort();
 }
 
-/**
- * Interes cobrado por un gestor en el mes. Solo se calcula para la vista del
- * administrador: es un dato de rentabilidad, no de la gestion de cobro.
- */
+/** Interes cobrado por un gestor en el mes, hoy y frente a lo programado. */
 function interesDe(cartera, gestorId, mes) {
   const fila = (cartera.interes || []).find(i => i && i.gestorId === gestorId && i.mes === mes);
   if (!fila) return null;
@@ -256,7 +255,6 @@ function calcularEquipo(cartera, hoy) {
       delete resumen.serie;
       if (resumen.hoy) delete resumen.hoy.clientes;
       resumen.promesas = resumen.promesas ? resumen.promesas.length : null;
-      resumen.interes = interesDe(cartera, id, resumen.mes);
       return { ...resumen, nombre: nombres.get(id) || id };
     })
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

@@ -262,8 +262,32 @@
         cuerpo)));
   }
 
+  /** El interés que lleva cobrado el gestor: hoy, en el mes y frente a lo programado. */
+  function tarjetaInteresPropio(r) {
+    const i = r.interes;
+    if (!i) return null;
+    return el('section', 'tarjeta',
+      el('h2', null, 'Interés cobrado'),
+      el('p', 'cifra', dinero(i.cobrado)),
+      el('p', 'cifra-sub', 'en lo que va del mes'),
+      i.programadoMes > 0
+        ? medidor(razon(i.cobrado, i.programadoMes), 'acento',
+          `Interés cobrado: ${pct(razon(i.cobrado, i.programadoMes))} del interés programado del mes.`,
+          { marca: razon(i.programadoALaFecha, i.programadoMes) })
+        : null,
+      i.programadoMes > 0
+        ? el('div', 'medidor__pie',
+          el('span', null, 'Programado a hoy'),
+          el('span', null, `Del mes: ${dinero(i.programadoMes)}`))
+        : null,
+      el('div', 'filas',
+        fila('Interés de hoy', sinDato(i.hoy) ? 'Sin datos' : dinero(i.hoy)),
+        fila('Programado a hoy', dinero(i.programadoALaFecha)),
+        fila('Cobrado de lo programado a hoy', pct(i.porcentaje))));
+  }
+
   function vistaGestor(r) {
-    return [tarjetaHoy(r), tarjetaMeta(r), el('div', 'rejilla', tarjetaRecuperacion(r), tarjetaMora(r)),
+    return [tarjetaHoy(r), tarjetaMeta(r), el('div', 'rejilla', tarjetaRecuperacion(r), tarjetaMora(r), tarjetaInteresPropio(r)),
       tarjetaTendencia(r), tarjetaPromesas(r), tablaMorosos(r)];
   }
 
@@ -377,7 +401,7 @@
           el('th', 'num', 'En el mes'),
           el('th', 'num', '% programado'))),
         cuerpo)),
-      el('p', 'tarjeta__nota', 'Solo tú ves este dato; los gestores no. Se actualiza con cada pago registrado en Controla+.'));
+      el('p', 'tarjeta__nota', 'Cada gestor ve solo el suyo en «Mi cartera». Se actualiza con cada pago registrado en Controla+.'));
   }
 
   function metrica(etiqueta, valor, tono, pie) {
@@ -409,7 +433,17 @@
         g.hoy
           ? metrica('Hoy', g.hoy.porcentaje, 'acento',
             g.hoy.total ? `${dinero(g.hoy.cobrado)} de ${dinero(g.hoy.programado)} · ${plural(g.hoy.pendientes, 'pendiente', 'pendientes')}` : 'Sin cuotas hoy')
-          : null));
+          : null,
+        g.interes ? metricaInteres(g.interes) : null));
+  }
+
+  /** En el ranking, el interés se muestra en dinero; la barra compara con lo programado a hoy. */
+  function metricaInteres(i) {
+    return el('div', 'metrica',
+      el('span', 'metrica__etiqueta', 'Interés cobrado'),
+      el('span', 'metrica__valor', dinero(i.cobrado)),
+      medidor(i.porcentaje, 'acento', `Interés cobrado: ${pct(i.porcentaje)} del programado a hoy`, { chico: true }),
+      el('p', 'metrica__pie', `${sinDato(i.hoy) ? '' : `${dinero(i.hoy)} hoy · `}${pct(i.porcentaje)} del programado a hoy`));
   }
 
   function vistaAdmin(equipo) {
