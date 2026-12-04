@@ -175,3 +175,27 @@ test('la calculadora entrega a cada gestor solo las condiciones de su ruta', asy
   assert.equal(delJefe.puedeCambiarPolitica, true);
   assert.equal((await pedir('', 'GET', '/api/calculadora')).estado, 401);
 });
+
+test('una cartera oculta desaparece del panel y de la calculadora del administrador', async t => {
+  const clave = await hashClave('clave-de-prueba');
+  const almacen = crearAlmacen(null);
+  almacen.sembrar({ usuarios: [{ usuario: 'jefe', nombre: 'Jefe', rol: 'admin', clave }] });
+  const app = crearApp({
+    fuente: { obtenerCartera: async () => CARTERA },
+    almacen,
+    cookieSegura: false,
+    // Igual que PORTAL_RUTAS_OCULTAS=Sur: se puede ocultar por nombre de ruta.
+    marca: { ocultas: ['Sur'] }
+  });
+  await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => { app.closeAllConnections(); app.close(resolve); }));
+  const base = `http://127.0.0.1:${app.address().port}`;
+  const login = await fetch(`${base}/api/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario: 'jefe', clave: 'clave-de-prueba' })
+  });
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const vista = await (await fetch(`${base}/api/vista`, { headers: { cookie } })).json();
+  assert.deepEqual(vista.equipo.map(g => g.gestorId), ['G01']);
+  const calculadora = await (await fetch(`${base}/api/calculadora`, { headers: { cookie } })).json();
+  assert.deepEqual(calculadora.rutas.map(r => r.id), ['G01']);
+});

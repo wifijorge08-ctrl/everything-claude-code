@@ -79,8 +79,10 @@ function crearApp(opciones) {
   /** Condiciones para la calculadora: el gestor solo recibe las de su ruta. */
   async function configuracionCalculadora(sesion) {
     const cartera = await fuente.obtenerCartera();
+    // Las carteras ocultas no aparecen tampoco en la calculadora del administrador.
+    const ocultas = new Set(admin.rutasOcultas());
     const rutas = (cartera.gestores || [])
-      .filter(g => sesion.rol === 'admin' || g.id === sesion.gestorId)
+      .filter(g => (sesion.rol === 'admin' ? !ocultas.has(g.id) && !ocultas.has(g.ruta) : g.id === sesion.gestorId))
       .map(g => ({ id: g.id, nombre: g.ruta || g.nombre, ...(g.credito || {}) }));
     return {
       moneda: cartera.moneda || null,
