@@ -199,3 +199,14 @@ test('una cartera oculta desaparece del panel y de la calculadora del administra
   const calculadora = await (await fetch(`${base}/api/calculadora`, { headers: { cookie } })).json();
   assert.deepEqual(calculadora.rutas.map(r => r.id), ['G01']);
 });
+
+test('si la carpeta de datos no se puede usar, el portal sigue en solo lectura', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  // Un archivo donde deberia ir la carpeta: no se puede crear el directorio.
+  const bloqueo = path.join(dir, 'ocupado');
+  fs.writeFileSync(bloqueo, 'x');
+  const almacen = crearAlmacen(path.join(bloqueo, 'datos'));
+  assert.equal(almacen.editable, false);
+  assert.throws(() => almacen.cambiar(() => {}), /no puede guardar cambios/);
+});

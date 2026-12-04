@@ -11,13 +11,25 @@ const path = require('path');
  * con lo definido en variables de entorno y rechaza los cambios, en vez de
  * aceptarlos y perderlos en el siguiente reinicio.
  */
+/** true si la carpeta existe (o se puede crear) y se puede escribir en ella. */
+function carpetaUsable(dir) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.accessSync(dir, fs.constants.W_OK);
+    return true;
+  } catch (err) {
+    console.error(`[portal-gestores] no se puede escribir en ${dir} (${err.code || err.message}); los ajustes quedan en solo lectura`);
+    return false;
+  }
+}
+
 function crearAlmacen(dir) {
-  const editable = Boolean(dir);
+  // Si el disco no está montado o no tiene permisos, el portal sigue funcionando en solo lectura.
+  const editable = Boolean(dir) && carpetaUsable(dir);
   const archivo = editable ? path.join(dir, 'portal.json') : null;
   let datos = { usuarios: null, metas: {}, ajustes: {} };
 
   if (editable) {
-    fs.mkdirSync(dir, { recursive: true });
     try {
       datos = { ...datos, ...JSON.parse(fs.readFileSync(archivo, 'utf8')) };
     } catch (err) {
