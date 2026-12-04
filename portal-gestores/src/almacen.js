@@ -3,14 +3,6 @@
 const fs = require('fs');
 const path = require('path');
 
-/**
- * Guarda lo que el administrador cambia desde el portal (usuarios, metas,
- * apariencia) en una carpeta con disco persistente.
- *
- * Sin carpeta configurada el almacen es de solo lectura: el portal funciona
- * con lo definido en variables de entorno y rechaza los cambios, en vez de
- * aceptarlos y perderlos en el siguiente reinicio.
- */
 /** true si la carpeta existe (o se puede crear) y se puede escribir en ella. */
 function carpetaUsable(dir) {
   try {
@@ -23,6 +15,14 @@ function carpetaUsable(dir) {
   }
 }
 
+/**
+ * Guarda lo que el administrador cambia desde el portal (usuarios, metas,
+ * apariencia) en una carpeta con disco persistente.
+ *
+ * Sin carpeta configurada el almacen es de solo lectura: el portal funciona
+ * con lo definido en variables de entorno y rechaza los cambios, en vez de
+ * aceptarlos y perderlos en el siguiente reinicio.
+ */
 function crearAlmacen(dir) {
   // Si el disco no está montado o no tiene permisos, el portal sigue funcionando en solo lectura.
   const editable = Boolean(dir) && carpetaUsable(dir);
